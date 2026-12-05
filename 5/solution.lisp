@@ -38,19 +38,12 @@
           do (setq ret (+ (* 10 ret) d)))
     ret))
 
+(defvar ops (list #'f5 #'f0->1 #'f/3 #'f9 #'f*7 #'f*9 #'fbksp #'f1->9 #'foct))
+
 (defun combs (n depth mem)
   (if (eq depth 1)
       1
-      (loop for f in (list
-                      #'f5
-                      #'f0->1
-                      #'f/3
-                      #'f9
-                      #'f*7
-                      #'f*9
-                      #'fbksp
-                      #'f1->9
-                      #'foct)
+      (loop for f in ops
             for newn = (funcall f n)
             do (combs newn (- depth 1) (progn
                                          (setf (gethash newn mem) t)
@@ -59,19 +52,10 @@
 (defun all-combs (n mem)
   (when (not (gethash n mem))
     (setf (gethash n mem) t)
-    (loop for f in (list
-                    #'f5
-                    #'f0->1
-                    #'f/3
-                    #'f9
-                    #'f*7
-                    #'f*9
-                    #'fbksp
-                    #'f1->9
-                    #'foct)
+    (loop for f in ops
           for newn = (funcall f n)
           when (< newn 10000)
-            do (combs newn mem))))
+            do (all-combs newn mem))))
 
 (let ((mem (make-hash-table)))
   (combs 0 4 mem)
