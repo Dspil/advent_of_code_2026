@@ -43,6 +43,13 @@
           do (combs newn (- depth 1) (progn
                                          (setf (gethash newn mem) t)
                                          mem)))))
+
+(let ((mem (make-hash-table)))
+  (combs 0 4 mem)
+  (print
+   (loop for n being the hash-keys of mem
+         sum n)))
+
 (defun all-combs (n mem)
   (when (not (gethash n mem))
     (setf (gethash n mem) t)
@@ -50,12 +57,6 @@
           for newn = (funcall f n)
           when (< newn 10000)
             do (all-combs newn mem))))
-
-(let ((mem (make-hash-table)))
-  (combs 0 4 mem)
-  (print
-   (loop for n being the hash-keys of mem
-         sum n)))
 
 (let ((mem (make-hash-table)))
   (all-combs 0 mem)
