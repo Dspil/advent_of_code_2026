@@ -1,4 +1,5 @@
 (ql:quickload "trivia")
+(ql:quickload "lisp-stat")
 
 (defvar where (make-hash-table :test #'equal))
 
@@ -8,18 +9,17 @@
            ((list node "is" "between" node1 "and" node2)
             (setf (gethash node where) `(:between ,node1 ,node2)))
            ((list node "is" "at" coords)
-            (let ((c (uiop:split-string coords :separator '(#\,))))
+            (let* ((c (uiop:split-string coords :separator '(#\,)))
+                   (x (parse-integer (car c)))
+                   (y (parse-integer (cadr c))))
               (setf (gethash node where)
-                    `(:at
-                      ,(parse-integer (car c))
-                      ,(parse-integer (cadr c))))))
+                    `(:at ,x ,y))))
            ((list node "is" offset "from" node1)
-            (let ((c (uiop:split-string offset :separator '(#\,))))
+            (let* ((c (uiop:split-string offset :separator '(#\,)))
+                   (x (parse-integer (car c)))
+                   (y (parse-integer (cadr c))))
               (setf (gethash node where)
-                    `(:from
-                      ,(parse-integer (car c))
-                      ,(parse-integer (cadr c))
-                      ,node1))))))
+                    `(:from ,x ,y ,node1))))))
 
 (defun find-node (n)
   (let ((spec (gethash n where)))
@@ -39,5 +39,3 @@
 
 (let ((c (find-node "SHOVEL")))
   (print (format nil "~a,~a" (car c) (cdr c))))
-
-
